@@ -1,41 +1,97 @@
 package com.edutech.progressive.controller;
 
 import com.edutech.progressive.entity.Supplier;
+import com.edutech.progressive.service.SupplierService;
+import com.edutech.progressive.service.impl.SupplierServiceImplArraylist;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.SQLException;
 import java.util.List;
-
+@RestController 
+@RequestMapping ("/supplier")
 public class SupplierController {
+    private final SupplierService supplierService;
+    private final SupplierServiceImplArraylist supplierArrayListService;
+    
+    public SupplierController( @Qualifier("SupplierServiceImplJdbc")SupplierService supplierService, SupplierServiceImplArraylist supplierArrayListService) {
+        this.supplierService = supplierService;
+        this.supplierArrayListService = supplierArrayListService;
+    }
 
+    @GetMapping 
     public ResponseEntity<List<Supplier>> getAllSuppliers() {
-        return null;
+        try{
+            return ResponseEntity.ok(supplierService.getAllSuppliers());
+        }
+        catch(SQLException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
-
+    @GetMapping("/{supplierId}")
     public ResponseEntity<Supplier> getSupplierById(int supplierId) {
-        return null;
+      try{
+        Supplier supplier = supplierService.getSupplierById(supplierId);
+        return supplier == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(supplier);
+      }
+      catch(SQLException e){
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+      }
     }
-
-    public ResponseEntity<Integer> addSupplier(Supplier supplier) {
-        return null;
+    @PostMapping
+    public ResponseEntity<Integer> addSupplier(@RequestBody Supplier supplier) {
+        try{
+            return ResponseEntity.status(HttpStatus.CREATED).body(supplierService.addSupplier(supplier));
+        }
+        catch(SQLException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
-
-    public ResponseEntity<Void> updateSupplier(Supplier supplier) {
-        return null;
+    @PutMapping("/{supplierId}")
+    public ResponseEntity<Void> updateSupplier(@PathVariable  int supplierId, @RequestBody Supplier supplier) {
+        try{
+            if(supplierService.getSupplierById(supplierId)==null){
+                return ResponseEntity.notFound().build();
+            }
+            supplier.setSupplierId(supplierId);
+            supplierService.updateSupplier(supplier);
+            return ResponseEntity.ok().build();
+        }
+        catch(SQLException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+        
     }
-
-    public ResponseEntity<Void> deleteSupplier(int supplierId) {
-        return null;
+    @DeleteMapping("/{supplierId}")
+    public ResponseEntity<Void> deleteSupplier(@PathVariable int supplierId) {
+        try{
+            supplierService.deleteSupplier(supplierId);
+            return ResponseEntity.noContent().build();
+        }
+        catch(SQLException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
-
+    @GetMapping("/fromArrayList")
     public ResponseEntity<List<Supplier>> getAllSuppliersFromArrayList() {
-        return null;
+        return ResponseEntity.ok(supplierArrayListService.getAllSuppliers());
     }
-
-    public ResponseEntity<Integer> addSupplierToArrayList(Supplier supplier) {
-        return null;
+    @PostMapping("/toArrayList")
+    public ResponseEntity<Integer> addSupplierToArrayList(@RequestBody Supplier supplier) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(supplierArrayListService.addSupplier(supplier));
     }
-
+    @GetMapping ("/fromArrayList/sorted")
     public ResponseEntity<List<Supplier>> getAllSuppliersSortedByNameFromArrayList() {
-        return null;
+        return ResponseEntity.ok(supplierArrayListService.getAllSuppliersSortedByName());
     }
 }
