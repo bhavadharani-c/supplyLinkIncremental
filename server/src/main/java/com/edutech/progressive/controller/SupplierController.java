@@ -39,7 +39,7 @@ public class SupplierController {
         }
     }
     @GetMapping("/{supplierId}")
-    public ResponseEntity<Supplier> getSupplierById(int supplierId) {
+    public ResponseEntity<Supplier> getSupplierById(@PathVariable int supplierId) {
       try{
         Supplier supplier = supplierService.getSupplierById(supplierId);
         return supplier == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(supplier);
@@ -90,7 +90,7 @@ public class SupplierController {
     public ResponseEntity<Integer> addSupplierToArrayList(@RequestBody Supplier supplier) {
         return ResponseEntity.status(HttpStatus.CREATED).body(supplierArrayListService.addSupplier(supplier));
     }
-    @GetMapping ("/fromArrayList/sorted")
+    @GetMapping ({"/fromArrayList/sorted", "/fromArrayList/all"})
     public ResponseEntity<List<Supplier>> getAllSuppliersSortedByNameFromArrayList() {
         return ResponseEntity.ok(supplierArrayListService.getAllSuppliersSortedByName());
     }
