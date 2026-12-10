@@ -3,6 +3,8 @@ import com.edutech.progressive.entity.Supplier;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 public interface SupplierService {
     List<Supplier> getAllSuppliers() throws SQLException;
 
