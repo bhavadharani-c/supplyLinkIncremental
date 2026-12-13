@@ -79,7 +79,8 @@ public class ProductDAOImpl implements ProductDAO {
         Statement stmt= connection.createStatement();
         ResultSet rs = stmt.executeQuery(queryString);
         List<Product> products = new ArrayList<>();
-        if(rs.next()){
+        //changes
+        while(rs.next()){
             Product product= new Product();
             product.setProductId(rs.getInt("product_id"));
             product.setWarehouseId(rs.getInt("warehouse_id"));
@@ -87,6 +88,8 @@ public class ProductDAOImpl implements ProductDAO {
             product.setProductDescription(rs.getString("product_description"));
             product.setQuantity(rs.getInt("quantity"));
             product.setPrice(rs.getLong("price"));
+            //changes
+            products.add(product);
         }
         return products;
 

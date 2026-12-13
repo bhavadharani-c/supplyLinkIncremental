@@ -45,7 +45,7 @@ public class WarehouseController {
         }
     }
     @PostMapping
-    public ResponseEntity<Integer> addWarehouse(Warehouse warehouse) {
+    public ResponseEntity<Integer> addWarehouse(@RequestBody Warehouse warehouse) {
         try{
             return ResponseEntity.status(HttpStatus.CREATED).body(warehouseService.addWarehouse(warehouse));
         }

@@ -46,7 +46,8 @@ public class SupplierServiceImplJpa implements SupplierService  {
     @Override
     @Transactional
     public void deleteSupplier(int supplierId) throws SQLException{
-        supplierRepository.deleteBySupplierId(supplierId);
+        //supplierRepository.deleteBySupplierId(supplierId);
+        supplierRepository.deleteById(supplierId);
 
     }
 
